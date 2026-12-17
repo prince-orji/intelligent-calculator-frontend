@@ -1,21 +1,68 @@
-# Intelligent Calculator Web (separate repository)
+# Intelligent Calculator — Web (Frontend)
 
-A responsive dark-mode Next.js App Router / TypeScript interface with basic and scientific calculators, rule-based natural language assistant, session history, API readiness and version display.
+A responsive, dark-mode calculator web app built with **Next.js** and **TypeScript**. It has a standard calculator, a scientific mode, a natural-language "AI Assistant", calculation history and a live status page. All the maths is done by a separate FastAPI backend.
 
-## Start
+👉 The API lives in a separate repo: [intelligent-calculator-backend](https://github.com/prince-orji/intelligent-calculator-backend)
 
-- Node.js 22+
-- `npm install` (commit the generated `package-lock.json`, then change Jenkins to `npm ci` for reproducibility)
-- Copy `.env.example` to `.env.local`
-- Start the FastAPI backend independently on `http://localhost:8000`
-- `npm run dev` and browse http://localhost:3000
+![Calculator screenshot](docs/screenshot.png)
 
-Tests: `npm test`; types `npm run typecheck`; lint `npm run lint`; production build `npm run build`.
+---
 
-## Architecture
+## Features
 
-The browser talks to a Next.js same-origin route handler `/api/proxy/*`. The route handler talks to the backend configured by `API_INTERNAL_URL`. The frontend has no AI secret. History is scoped using a server-issued cookie for classroom purposes; this is **not strong authentication**.
+- **Standard calculator** with brackets and operator precedence
+- **Scientific mode** for advanced functions (square root, trigonometry and more)
+- **AI Assistant**: type questions like `15% of 200`
+- **History** of your calculations in the current session
+- **Status page** showing whether the API is live, plus version information
 
-Jenkins multi-branch configuration requires Node.js, npm, Docker, Trivy, kubectl and the `ghcr-push` / `calculator-kubeconfig` credentials. Set `STAGING_WEB_URL` in Jenkins. Replace `REPLACE_ORG` with your registry namespace before enabling deployment. API service must be reachable via `http://calculator-api:8000` in Kubernetes.
+## How it works
 
-See the sibling backend ZIP for API and FastMCP server. Each directory can be moved into its own Git repository.
+```
+Browser  →  Next.js route handler (/api/proxy/*)  →  FastAPI backend
+```
+
+The browser only ever talks to the Next.js app. A server-side route handler forwards requests to the backend, so no secrets or backend addresses are exposed to the browser.
+
+## Tech stack
+
+- **Next.js** (App Router) and **TypeScript**
+- **Vitest** for tests, **ESLint** for linting
+- **Docker**, **Jenkins** and **Kubernetes** files for deployment
+
+## Run it locally (macOS)
+
+You need **Node.js 22+**, and the [backend](https://github.com/prince-orji/intelligent-calculator-backend) running on `http://localhost:8000`.
+
+```bash
+git clone https://github.com/prince-orji/intelligent-calculator-frontend.git
+cd intelligent-calculator-frontend
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Then open **http://localhost:3000**.
+
+Other commands:
+
+```bash
+npm test            # run tests
+npm run typecheck   # check TypeScript types
+npm run lint        # lint the code
+npm run build       # production build
+```
+
+## What I changed
+
+This project started as a class project and I am extending it:
+
+- ✅ Got the full stack running locally and committed `package-lock.json` for reproducible installs.
+- 🔜 **Planned:** fix how `%` behaves in the standard calculator (today `15%200` gives `0.0001497`).
+- 🔜 **Planned:** connect the AI Assistant to a real LLM through the backend.
+
+## Credits
+
+Originally built as part of a [Blue Lambda University](https://github.com/Blue-Lambda-University) class project. Extended and maintained by **Rigwell J. Orji**.
+
+Licensed under the MIT License. See [LICENSE](LICENSE).
